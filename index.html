@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>TrickVerse – Online Trick-Taking Card Game</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="container nav">
+        <div class="logo">🃏 TrickVerse</div>
+        <nav>
+          <a href="#features">Features</a>
+          <a href="#modes">Spielmodi</a>
+          <a href="#roadmap">Roadmap</a>
+        </nav>
+      </div>
+    </header>
+
+    <main>
+      <section class="hero">
+        <div class="container hero-grid">
+          <div>
+            <p class="badge">Online Multiplayer • Freunde • Realtime</p>
+            <h1>Das Trick-Taking Kartenspiel für dich und deine Freunde</h1>
+            <p class="subtitle">
+              Spiele live mit 2–6 Spielern, invite Freunde per Code und erlebe schnelle,
+              faire Runden mit moderner Oberfläche.
+            </p>
+            <div class="actions">
+              <button id="notifyBtn">Zum Beta-Start vormerken</button>
+              <a class="secondary" href="#features">Mehr erfahren</a>
+            </div>
+            <p id="notifyMsg" class="notify-msg"></p>
+          </div>
+          <div class="card-preview" aria-label="Spielvorschau">
+            <div class="playing-card">A♠</div>
+            <div class="playing-card">K♥</div>
+            <div class="playing-card">J♦</div>
+          </div>
+        </div>
+      </section>
+
+      <section id="features" class="section">
+        <div class="container">
+          <h2>Core Features</h2>
+          <div class="grid three">
+            <article class="panel">
+              <h3>👥 Freunde-System</h3>
+              <p>Freunde adden, Requests verwalten und sofort gemeinsame Lobbys starten.</p>
+            </article>
+            <article class="panel">
+              <h3>🌐 Online Multiplayer</h3>
+              <p>Öffentliche Matches oder private Räume mit Invite-Code und Reconnect.</p>
+            </article>
+            <article class="panel">
+              <h3>⚖️ Fair Play</h3>
+              <p>Server-validierte Züge für stabile und cheat-resistente Partien.</p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section id="modes" class="section alt">
+        <div class="container">
+          <h2>Spielmodi</h2>
+          <ul class="modes">
+            <li><strong>Ranked:</strong> Steige in der Liga auf.</li>
+            <li><strong>Casual:</strong> Schnelle Runden ohne Druck.</li>
+            <li><strong>Private Lobby:</strong> Spiele nur mit deinen Freunden.</li>
+            <li><strong>Custom Rules:</strong> Trumpf, Rundenzahl und Punktelimit frei wählen.</li>
+          </ul>
+        </div>
+      </section>
+
+      <section id="roadmap" class="section">
+        <div class="container">
+          <h2>Roadmap</h2>
+          <div class="timeline">
+            <div><span>Q1</span> Core Gameplay + Matchmaking</div>
+            <div><span>Q2</span> Ranked + Seasons</div>
+            <div><span>Q3</span> Clans + Turniere</div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <div class="container">
+        <p>© 2026 TrickVerse. Built for competitive card players.</p>
+      </div>
+    </footer>
+
+    <script src="app.js"></script>
+  </body>
+</html>
