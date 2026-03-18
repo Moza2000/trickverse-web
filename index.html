@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>TrickVerse – Initiales Projekt (Offline MVP)</title>
+    <title>TrickVerse – Fis Kut Offline MVP</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet" />
@@ -12,7 +12,7 @@
   <body>
     <header class="site-header">
       <div class="container nav">
-        <div class="logo">🃏 TrickVerse</div>
+        <div class="logo">🃏 TrickVerse (Fis Kut)</div>
         <nav>
           <a href="#game">Spiel</a>
           <a href="#features">Features</a>
@@ -23,10 +23,11 @@
     <main>
       <section class="hero">
         <div class="container">
-          <p class="badge">Initiales funktionierendes Projekt • Offline MVP</p>
-          <h1>Trick-Taking Spiel (lokal) mit 3 Bots</h1>
+          <p class="badge">Offline MVP • Fis Kut / Court Piece Regeln</p>
+          <h1>4 Spieler, 2 Teams, Trumpf vom ersten Spieler</h1>
           <p class="subtitle">
-            Du spielst gegen 3 Computergegner. Regeln: Farbe bedienen, höchste Karte der angespielten Farbe gewinnt den Stich.
+            Team A: Du + Bot 2. Team B: Bot 1 + Bot 3. Bedienzwang, Trumpf sticht, Ziel sind 7 Stiche.
+            Wenn ein Team die ersten 7 Stiche in Folge holt: <strong>Kut</strong>.
           </p>
         </div>
       </section>
@@ -34,12 +35,22 @@
       <section id="game" class="section">
         <div class="container game-wrap">
           <div class="controls panel">
-            <button id="newGameBtn">Neues Spiel starten</button>
-            <p id="statusText">Klicke auf „Neues Spiel starten“.</p>
+            <button id="newGameBtn">Neue Runde starten</button>
+            <p id="trumpInfo" class="trump-info">Trumpf: —</p>
+            <div id="trumpPicker" class="trump-picker hidden">
+              <p><strong>Wähle den Trumpf</strong> (erster Spieler):</p>
+              <div class="trump-buttons">
+                <button class="trump-btn" data-suit="♠">♠ Pik</button>
+                <button class="trump-btn" data-suit="♥">♥ Herz</button>
+                <button class="trump-btn" data-suit="♦">♦ Karo</button>
+                <button class="trump-btn" data-suit="♣">♣ Kreuz</button>
+              </div>
+            </div>
+            <p id="statusText">Klicke auf „Neue Runde starten“.</p>
           </div>
 
           <div class="scoreboard panel">
-            <h3>Stiche</h3>
+            <h3>Stiche & Teams</h3>
             <ul id="scoreList"></ul>
           </div>
 

@@ -1,16 +1,21 @@
-# TrickVerse – Initial Offline MVP
+# TrickVerse – Fis Kut Offline MVP
 
-Funktionierendes Startprojekt für ein Trick-Taking-Kartenspiel (ohne Online-Funktion).
+Funktionierendes Startprojekt für ein **Fis Kut / Court Piece**-ähnliches Stichspiel (ohne Online-Funktion).
 
-## Was funktioniert bereits
+## Umgesetzte Regeln
 
-- 4 Spieler (Du + 3 Bots)
-- 52-Karten-Deck, gemischt und verteilt
-- Stich-Logik: höchste Karte der angespielten Farbe gewinnt
-- Pflicht zum Bedienen der Farbe (Follow Suit)
-- Zählung der gewonnenen Stiche
-- Spielende nach 13 Stichen mit Gewinneranzeige
-- Neustart per Button
+- 4 Spieler, 2 Teams
+  - Team A: Du + Bot 2
+  - Team B: Bot 1 + Bot 3
+- Standarddeck (52 Karten), Rang: A, K, Q, J, 10 ... 2
+- **Deal in 2 Phasen**:
+  1. Erst 5 Karten je Spieler
+  2. **Erster Spieler (Du) wählt Trumpf**
+  3. Restkarten bis 13 je Spieler
+- **Bedienzwang** (Follow Suit)
+- **Trumpf sticht**
+- Ziel: Team mit 7 Stichen gewinnt die Runde
+- **Kut**: Wenn ein Team die ersten 7 Stiche holt und das andere Team 0 hat
 
 ## Starten
 
