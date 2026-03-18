@@ -1,13 +1,40 @@
-# TrickVerse Website
+# TrickVerse – Initial Offline MVP
 
-Simple landing page for an online multiplayer trick-taking card game concept.
+Funktionierendes Startprojekt für ein Trick-Taking-Kartenspiel (ohne Online-Funktion).
 
-## Run locally
+## Was funktioniert bereits
 
-Open `index.html` in a browser.
+- 4 Spieler (Du + 3 Bots)
+- 52-Karten-Deck, gemischt und verteilt
+- Stich-Logik: höchste Karte der angespielten Farbe gewinnt
+- Pflicht zum Bedienen der Farbe (Follow Suit)
+- Zählung der gewonnenen Stiche
+- Spielende nach 13 Stichen mit Gewinneranzeige
+- Neustart per Button
 
-## Structure
+## Starten
 
-- `index.html` – page content
-- `styles.css` – styling
-- `app.js` – tiny interaction for beta button
+Einfach `index.html` im Browser öffnen.
+
+Optional mit lokalem Server:
+
+```bash
+python3 -m http.server 8080
+```
+
+Dann im Browser öffnen:
+
+`http://localhost:8080`
+
+## Projektstruktur
+
+- `index.html` – UI-Struktur
+- `styles.css` – Styling
+- `app.js` – Spiel-Logik + Bot-Züge
+
+## Nächster Schritt (Online)
+
+- WebSocket-Server (z. B. Node.js + Socket.IO)
+- Auth + Freunde-System
+- Lobby/Matchmaking + private Räume
+- Server-authoritative Zugvalidierung
