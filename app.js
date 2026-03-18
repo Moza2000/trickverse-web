@@ -8,26 +8,33 @@ const players = [
   { id: 3, name: "Bot 3", hand: [], tricks: 0, isHuman: false, team: "B" },
 ];
 
-let deck = [];
+let deck = []; // persistenter Stapel zwischen Runden
 let leader = 0;
 let currentTurn = 0;
-let trick = []; // {playerId, card}
+let trick = [];
 let running = false;
-let phase = "idle"; // idle | chooseTrump | playing | ended
+let phase = "idle"; // idle | readyToDeal | chooseTrump | playing | ended
 let trumpSuit = null;
-let tricksPlayed = 0;
+let roundCapturedCards = []; // Karten in gespielter Stich-Reihenfolge
+let lastRoundWinnerTeam = null;
 
 const newGameBtn = document.getElementById("newGameBtn");
 const trumpInfo = document.getElementById("trumpInfo");
 const trumpPicker = document.getElementById("trumpPicker");
 const trumpButtons = [...document.querySelectorAll(".trump-btn")];
+const cutPanel = document.getElementById("cutPanel");
+const cutIndexInput = document.getElementById("cutIndex");
+const cutValue = document.getElementById("cutValue");
+const applyCutBtn = document.getElementById("applyCutBtn");
 const statusText = document.getElementById("statusText");
 const scoreList = document.getElementById("scoreList");
 const trickArea = document.getElementById("trickArea");
 const playerHand = document.getElementById("playerHand");
 
-newGameBtn.addEventListener("click", startGame);
+newGameBtn.addEventListener("click", onMainButtonClick);
 trumpButtons.forEach((btn) => btn.addEventListener("click", () => chooseTrump(btn.dataset.suit)));
+cutIndexInput.addEventListener("input", () => (cutValue.textContent = cutIndexInput.value));
+applyCutBtn.addEventListener("click", applyHumanCut);
 
 function setStatus(text) {
   statusText.textContent = text;
@@ -50,6 +57,12 @@ function shuffle(arr) {
   }
 }
 
+function cutDeckOnce(index) {
+  const top = deck.slice(0, index);
+  const rest = deck.slice(index);
+  deck = [...rest, ...top];
+}
+
 function sortHand(hand) {
   hand.sort((a, b) => {
     const s = SUITS.indexOf(a.suit) - SUITS.indexOf(b.suit);
@@ -70,14 +83,30 @@ function ledSuit() {
   return trick.length > 0 ? trick[0].card.suit : null;
 }
 
-function startGame() {
-  deck = makeDeck();
-  shuffle(deck);
+function onMainButtonClick() {
+  // Erste Runde: frisches gemischtes Deck
+  if (phase === "idle") {
+    deck = makeDeck();
+    shuffle(deck);
+    phase = "readyToDeal";
+  }
 
+  if (phase === "readyToDeal") {
+    dealRound();
+  }
+}
+
+function dealRound() {
   players.forEach((p) => {
     p.hand = [];
     p.tricks = 0;
   });
+
+  trick = [];
+  trumpSuit = null;
+  running = false;
+  phase = "chooseTrump";
+  roundCapturedCards = [];
 
   // Fis Kut: zuerst 5 Karten je Spieler
   for (let i = 0; i < 5; i++) {
@@ -88,25 +117,21 @@ function startGame() {
 
   players.forEach((p) => sortHand(p.hand));
 
-  leader = 0; // erster Spieler entscheidet Trumpf
+  leader = 0; // gemäß Wunsch: Trumpf vom ersten Spieler
   currentTurn = leader;
-  trick = [];
-  running = false;
-  phase = "chooseTrump";
-  trumpSuit = null;
-  tricksPlayed = 0;
 
+  cutPanel.classList.add("hidden");
   trumpPicker.classList.remove("hidden");
   updateTrumpInfo();
+  setStatus("Trumpf wählen. Danach werden die restlichen Karten ausgeteilt.");
   render();
-  setStatus("Wähle zuerst eine Trumpf-Farbe. Danach werden die restlichen Karten verteilt.");
 }
 
 function chooseTrump(suit) {
   if (phase !== "chooseTrump") return;
   trumpSuit = suit;
 
-  // restliche Karten verteilen bis 13 je Spieler
+  // Restkarten verteilen bis 13 pro Spieler
   for (let i = 0; i < 8; i++) {
     for (let p = 0; p < players.length; p++) {
       players[p].hand.push(deck.pop());
@@ -182,8 +207,10 @@ function teamTricks(team) {
 function finishTrick() {
   const winner = decideTrickWinner();
 
+  // Karten in Stich-Reihenfolge sammeln (kein Mischen für nächste Runde)
+  trick.forEach((t) => roundCapturedCards.push(t.card));
+
   players[winner.playerId].tricks += 1;
-  tricksPlayed += 1;
   leader = winner.playerId;
   currentTurn = leader;
 
@@ -199,72 +226,123 @@ function finishTrick() {
     trick = [];
     render();
     maybePlayBots();
-  }, 900);
+  }, 850);
+}
+
+function buildDeckForNextRound() {
+  // 1) Gespielte Stiche bleiben in ihrer Reihenfolge
+  const nextDeck = [...roundCapturedCards];
+
+  // 2) Falls Runde früh endet (bei 7 Stichen/Kut), restliche Handkarten hinten anlegen
+  for (const p of players) {
+    nextDeck.push(...p.hand);
+  }
+
+  // Safety: falls aus irgendeinem Grund nicht 52 Karten, fallback
+  if (nextDeck.length !== 52) {
+    deck = makeDeck();
+    shuffle(deck);
+    return;
+  }
+
+  deck = nextDeck;
 }
 
 function checkRoundEnd() {
   const teamA = teamTricks("A");
   const teamB = teamTricks("B");
 
-  // Kut: erstes Team erreicht 7, Gegner hat 0
   if ((teamA >= 7 && teamB === 0) || (teamB >= 7 && teamA === 0)) {
-    endRound(`KUT! ${teamA > teamB ? "Team A (Du + Bot 2)" : "Team B (Bot 1 + Bot 3)"} gewinnt die ersten 7 Stiche in Folge.`);
+    endRound(`KUT! ${teamA > teamB ? "Team A (Du + Bot 2)" : "Team B (Bot 1 + Bot 3)"} gewinnt die ersten 7 Stiche in Folge.`, teamA > teamB ? "A" : "B");
     return true;
   }
 
-  // regulärer Rundensieg bei 7 Stichen
   if (teamA >= 7 || teamB >= 7) {
-    endRound(`${teamA > teamB ? "Team A (Du + Bot 2)" : "Team B (Bot 1 + Bot 3)"} gewinnt die Runde mit ${Math.max(teamA, teamB)} Stichen.`);
+    endRound(`${teamA > teamB ? "Team A (Du + Bot 2)" : "Team B (Bot 1 + Bot 3)"} gewinnt die Runde mit ${Math.max(teamA, teamB)} Stichen.`, teamA > teamB ? "A" : "B");
     return true;
   }
 
-  // Sicherheitscheck: falls alle Karten ausgespielt
   const allEmpty = players.every((p) => p.hand.length === 0);
   if (allEmpty) {
-    if (teamA === teamB) endRound(`Runde beendet: Unentschieden ${teamA}:${teamB}.`);
-    else endRound(`${teamA > teamB ? "Team A" : "Team B"} gewinnt nach 13 Stichen (${teamA}:${teamB}).`);
+    if (teamA === teamB) endRound(`Runde beendet: Unentschieden ${teamA}:${teamB}.`, null);
+    else endRound(`${teamA > teamB ? "Team A" : "Team B"} gewinnt nach 13 Stichen (${teamA}:${teamB}).`, teamA > teamB ? "A" : "B");
     return true;
   }
 
   return false;
 }
 
-function endRound(message) {
+function endRound(message, winnerTeam) {
   running = false;
   phase = "ended";
-  setStatus(`Rundenende: ${message}`);
+  lastRoundWinnerTeam = winnerTeam;
+
+  buildDeckForNextRound();
+  prepareCutPhase();
+
+  setStatus(`Rundenende: ${message} Jetzt: abheben (1x) und nächste Runde starten.`);
   render();
+}
+
+function prepareCutPhase() {
+  trick = [];
+  trumpSuit = null;
+  updateTrumpInfo();
+  trumpPicker.classList.add("hidden");
+
+  // Gewinner-Team darf schneiden. Wenn Team A gewonnen hat (mit dir), manuell; sonst Bot-Autocut.
+  if (lastRoundWinnerTeam === "A") {
+    phase = "readyToDeal";
+    cutPanel.classList.remove("hidden");
+    newGameBtn.disabled = true;
+    setStatus("Dein Team hat gewonnen: hebe den Stapel genau 1x ab.");
+  } else {
+    const randomCut = Math.floor(Math.random() * 51) + 1;
+    cutDeckOnce(randomCut);
+    phase = "readyToDeal";
+    cutPanel.classList.add("hidden");
+    newGameBtn.disabled = false;
+    setStatus(`Gegner-Team hebt ab (Schnitt ${randomCut}). Klicke auf „Neue Runde starten“.`);
+  }
+}
+
+function applyHumanCut() {
+  if (phase !== "readyToDeal") return;
+  const cut = Number(cutIndexInput.value);
+  if (!Number.isInteger(cut) || cut < 1 || cut > 51) return;
+
+  cutDeckOnce(cut);
+  cutPanel.classList.add("hidden");
+  newGameBtn.disabled = false;
+  setStatus(`Abheben angewendet (Schnitt ${cut}). Klicke auf „Neue Runde starten“.`);
 }
 
 function botChooseCard(bot) {
   const lead = ledSuit();
-  const validIndices = bot.hand
+  const valid = bot.hand
     .map((card, idx) => ({ card, idx }))
     .filter(({ card }) => canPlayCard(bot, card));
 
   if (!lead) {
-    // Beim Ausspielen: bevorzugt niedrige Nicht-Trumpf-Karten
-    validIndices.sort((a, b) => {
+    valid.sort((a, b) => {
       const aTrump = a.card.suit === trumpSuit ? 1 : 0;
       const bTrump = b.card.suit === trumpSuit ? 1 : 0;
       if (aTrump !== bTrump) return aTrump - bTrump;
       return a.card.value - b.card.value;
     });
-    return validIndices[0].idx;
+    return valid[0].idx;
   }
 
   const currentWinning = decideCurrentWinningCard();
+  const winning = valid.filter(({ card }) => beats(card, currentWinning.card, lead));
 
-  // Versuch, mit kleinstmöglicher Karte zu gewinnen
-  const winningOptions = validIndices.filter(({ card }) => beats(card, currentWinning.card, lead));
-  if (winningOptions.length > 0) {
-    winningOptions.sort((a, b) => a.card.value - b.card.value);
-    return winningOptions[0].idx;
+  if (winning.length > 0) {
+    winning.sort((a, b) => a.card.value - b.card.value);
+    return winning[0].idx;
   }
 
-  // sonst kleinste gültige Karte abwerfen
-  validIndices.sort((a, b) => a.card.value - b.card.value);
-  return validIndices[0].idx;
+  valid.sort((a, b) => a.card.value - b.card.value);
+  return valid[0].idx;
 }
 
 function decideCurrentWinningCard() {
@@ -279,13 +357,8 @@ function decideCurrentWinningCard() {
 function beats(candidate, currentBest, lead) {
   if (candidate.suit === trumpSuit && currentBest.suit !== trumpSuit) return true;
   if (candidate.suit !== trumpSuit && currentBest.suit === trumpSuit) return false;
-
   if (candidate.suit === currentBest.suit) return candidate.value > currentBest.value;
-
-  // wenn kein Trumpf im Spiel zählt nur lead suit
-  if (currentBest.suit !== trumpSuit) {
-    if (candidate.suit === lead && currentBest.suit !== lead) return true;
-  }
+  if (currentBest.suit !== trumpSuit && candidate.suit === lead && currentBest.suit !== lead) return true;
   return false;
 }
 
@@ -302,7 +375,7 @@ function maybePlayBots() {
   setTimeout(() => {
     const idx = botChooseCard(p);
     playCard(p.id, idx);
-  }, 650);
+  }, 600);
 }
 
 function renderScores() {
@@ -310,7 +383,6 @@ function renderScores() {
 
   const teamA = teamTricks("A");
   const teamB = teamTricks("B");
-
   const lines = [
     `Team A (Du + Bot 2): ${teamA}`,
     `Team B (Bot 1 + Bot 3): ${teamB}`,
@@ -327,7 +399,6 @@ function renderScores() {
 
 function renderTrick() {
   trickArea.innerHTML = "";
-
   for (const p of players) {
     const slot = document.createElement("div");
     slot.className = "trick-slot";

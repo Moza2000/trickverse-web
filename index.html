@@ -37,6 +37,16 @@
           <div class="controls panel">
             <button id="newGameBtn">Neue Runde starten</button>
             <p id="trumpInfo" class="trump-info">Trumpf: —</p>
+
+            <div id="cutPanel" class="trump-picker hidden">
+              <p><strong>Abheben (1x):</strong> Gewinner der letzten Runde bereitet den Stapel vor.</p>
+              <label for="cutIndex">Schnittposition: <span id="cutValue">26</span></label>
+              <input id="cutIndex" type="range" min="1" max="51" value="26" />
+              <div class="trump-buttons">
+                <button id="applyCutBtn" class="trump-btn">Abheben anwenden</button>
+              </div>
+            </div>
+
             <div id="trumpPicker" class="trump-picker hidden">
               <p><strong>Wähle den Trumpf</strong> (erster Spieler):</p>
               <div class="trump-buttons">
